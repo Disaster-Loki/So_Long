@@ -1,78 +1,77 @@
-# 🕹️ So_Long: A 2D Game Adventure 🏃‍♂️💨
+*This project has been created as part of the 42 curriculum by sde-carv.*
 
-Welcome to **So_Long**, a game inspired by Pac-Man, built using the **MiniLibX** library! 🎮 The player’s goal is simple: collect all the collectibles, find the exit, and escape as quickly as possible! ⏱️
+# So_Long
 
----
+## Description
 
-## 🏅 42 Luanda Project
-This project is part of the 42 Luanda curriculum, where students learn how to develop software from the ground up, including the use of graphical libraries like MiniLibX.
+**So_Long** is a 2D top-down tile-based adventure game built in C using the **MiniLibX** graphics library, inspired by Pac-Man. The player navigates through a 2D maze, collects every collectible item (`C`), and reaches the exit (`E`) in as few moves as possible while avoiding walls (`1`) and—in the bonus version—patrolling enemies.
 
-## 🚀 Game Overview
+### Key Features
 
-In **So_Long**, you control a character navigating through a maze. Your task is to collect all the collectibles 🟡 and find the shortest route to escape 🚪. But beware—walls will block your way, and if you are playing the bonus version, enemies 👾 might patrol the area!
+- **Mandatory Features**:
+  - **Map Parsing & Validation**: Verifies `.ber` maps are rectangular, enclosed by walls (`1`), contain valid characters (`0`, `1`, `C`, `E`, `P`), and have a valid solvable path via flood-fill.
+  - **Character Movement**: Move with `W`, `A`, `S`, `D` or arrow keys; prints move count to stdout.
+  - **Clean Window Management**: Handles `ESC` and window close button cleanly without memory leaks.
+- **Bonus Features (`so_long_bonus`)**:
+  - **Patrolling Enemies**: Touching a patrolling enemy ends the game.
+  - **Animated Sprites**: Frame-based sprite animations for player and collectibles.
+  - **On-Screen Move Counter**: Renders the current move counter directly inside the game window.
 
-### 🎯 Objectives:
-- Collect all the collectibles (🟡) scattered across the map.
-- Escape through the exit (🚪) after collecting everything.
-- Use **W, A, S, D** to move up, left, down, and right (or arrow keys if you prefer).
-- Avoid walls (⬛) and enemies (👾 in the bonus version).
+## Game & Validation Flowchart
 
----
-
-## 🕹️ Game Features
-
-### Mandatory Features:
-1. **Character Movement**: Control your character using `W`, `A`, `S`, `D` keys or arrow keys ⬆️⬇️⬅️➡️.
-2. **Movement Counter**: Track the number of movements in the shell 🧮.
-3. **2D View**: The game is displayed in a simple 2D view (top-down or profile).
-4. **Window Management**: 
-   - Pressing **ESC** exits the game gracefully.
-   - Clicking the window's close button exits the game cleanly.
-   - The window management is smooth when switching, minimizing, etc.
-5. **Map Parsing**: The game accepts a map with walls (⬛), collectibles (🟡), empty spaces (0), exits (🚪), and a player starting position (P).
-6. **Map Validation**: Ensures that:
-   - The map is rectangular.
-   - There is at least 1 exit, 1 collectible, and 1 starting position.
-   - The map is fully surrounded by walls (⬛).
-
-### Bonus Features:
-1. **Enemies Patrol**: If you touch an enemy 👾, you lose the game.
-2. **Animated Sprites**: Character and collectible animations to enhance the visual experience ✨.
-3. **On-Screen Movement Counter**: Displays the number of moves directly on the game screen instead of the shell 🧮.
-
----
-
-## 🛠️ How to Run the Game
-
-### 1. Clone the repository:
-```bash
-git clone git@github.com:Disaster-Loki/So_Long.git
-cd So_Long
-```
-### 2. Compile the project:
-
-1 - Mandatory Version: To compile the mandatory version of the game, run:
-```bash
-make
-```
-2 - Bonus Version: To compile the bonus version, run: 
-```bash
-make bonus
+```mermaid
+flowchart TD
+    Arg["./so_long maps/map.ber"] --> CheckExt["Validate .ber Extension & Read Map"]
+    CheckExt --> Validate["Validate Shape, Walls, P/E/C Counts & Solvable Path"]
+    Validate -->|Invalid| Error["Print Error & Free Resources"]
+    Validate -->|Valid| InitWin["Initialize MiniLibX Window & XPM Sprites"]
+    InitWin --> Render["Render Tile Map"]
+    Render --> Event["Wait for Key / Loop Event"]
+    Event -->|Move Key| Update["Update Position, Increment Moves, Collect 'C'"]
+    Update --> WinLose{"On Exit with All 'C'?"}
+    WinLose -->|Yes| ExitWin["Victory & Clean Exit"]
+    WinLose -->|No| Render
+    Event -->|ESC / Close| CleanExit["Free Sprites & Exit"]
 ```
 
-### 3. ▶️ How to Play
+## Instructions
 
-Run the game using the following commands:
+### Prerequisites
 
-1 - Mandatory Version:
+- Linux (X11)
+- `cc` (GCC or Clang)
+- `make` (`GNU Make`)
+- X11 & MiniLibX dependencies (`libx11-dev`, `libxext-dev`, `libbsd-dev`, `zlib1g-dev`)
+
+### Compilation
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Disaster-Loki/So_Long.git
+   cd So_Long
+   ```
+
+2. Build mandatory or bonus binaries:
+   ```bash
+   make        # Builds ./so_long
+   make bonus  # Builds ./so_long_bonus
+   ```
+
+### Execution
+
+Run with a `.ber` map from `maps/`:
 ```bash
 ./so_long maps/map.ber
-```
-
-2 - Bonus Version:
-```bash
+# or bonus version:
 ./so_long_bonus maps/map4.ber
 ```
 
-Make sure your map follows the required format (⬛ walls, 🟡 collectibles, 🚪 exit, P player start position).
+## Resources
 
+- [42Docs — MiniLibX Documentation](https://harm-smits.github.io/42docs/libs/minilibx)
+- [Flood Fill Algorithm — Wikipedia](https://en.wikipedia.org/wiki/Flood_fill)
+- [X PixMap (XPM) Format Specification](https://en.wikipedia.org/wiki/X_PixMap)
+
+### AI Usage
+
+AI tools were used occasionally to review flood-fill path validation edge cases and sprite animation timing, as well as to structure and update this `README.md` and flowchart. All game and rendering code was authored by `sde-carv`.
